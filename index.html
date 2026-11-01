@@ -13,6 +13,23 @@
   
   <!-- Tailwind CSS v4 Browser Engine -->
   <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+  <!-- Progressive Enhancement Flag + Safety Fallback Preloader -->
+  <script>
+    document.documentElement.classList.add('js-enabled');
+    window.addEventListener('error', function () {
+      var p = document.getElementById('kodify-preloader');
+      if (p) p.style.display = 'none';
+      document.documentElement.classList.remove('preloader-lock');
+    });
+    setTimeout(function () {
+      var p = document.getElementById('kodify-preloader');
+      if (p && p.style.display !== 'none') {
+        p.style.display = 'none';
+        document.documentElement.classList.remove('preloader-lock');
+      }
+    }, 2200);
+  </script>
   
   <!-- Tailwind CSS v4 Configuration & Custom Rules -->
   <style type="text/tailwindcss">
@@ -158,16 +175,160 @@
       }
     }
 
-    /* Motion Scroll Reveal Classes */
+    /* Motion Scroll Reveal Classes (Progressive Enhancement: visible by default if JS fails) */
     .reveal-on-scroll {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
-    }
-    .reveal-on-scroll.revealed {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
+    }
+
+    /* Lenis Smooth Scroll Setup */
+    html.lenis,
+    html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+    .lenis.lenis-smooth [data-lenis-prevent] {
+      overscroll-behavior: contain;
+    }
+    .lenis.lenis-stopped,
+    html.preloader-lock,
+    html.preloader-lock body {
+      overflow: hidden;
+    }
+
+    /* Prevent horizontal overflow on body */
+    html,
+    body {
+      overflow-x: clip;
+    }
+
+    /* Preloader Overlay (Only shown when JS is active & reduced-motion is off) */
+    .kodify-preloader {
+      display: none;
+      clip-path: inset(0% 0% 0% 0%);
+      will-change: clip-path, transform;
+    }
+    html.js-enabled .kodify-preloader {
+      display: flex;
+    }
+
+    /* GSAP Controlled Elements (Disables CSS Entrance Keyframes & Transform Transitions when GSAP takes over) */
+    .gsap-controlled {
+      animation: none !important;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease, background-color 0.35s ease !important;
+    }
+    .gsap-reveal-pending {
+      transition: none !important;
+    }
+    .gsap-controlled-card {
+      transition: box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      will-change: transform, opacity;
+    }
+
+    /* Split Text Word/Line Mask Reveal */
+    .split-word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 0.09em;
+      margin-bottom: -0.09em;
+    }
+    .split-word-inner {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Portfolio Horizontal Scroll Track & Card Hover Micro-Interactions */
+    @media (min-width: 768px) {
+      .projects-horizontal-track {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 1.75rem;
+        width: max-content !important;
+        will-change: transform;
+      }
+      .projects-horizontal-track .project-slide-item {
+        width: clamp(340px, 34vw, 440px) !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .projects-vertical-stack {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.5rem !important;
+        width: 100% !important;
+        transform: none !important;
+      }
+      .projects-vertical-stack .project-slide-item {
+        width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+    }
+
+    .project-card img {
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    .project-card:hover img {
+      transform: scale(1.08);
+    }
+    .project-card h3 {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+    }
+    .project-card:hover h3 {
+      transform: translateX(6px);
+      color: #6576ff;
+    }
+    .project-hover-label {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+    .project-card:hover .project-hover-label {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Custom Cursor Follower & Magnetic CTA */
+    .kodify-cursor {
+      will-change: transform, opacity;
+    }
+    .kodify-cursor-pill {
+      width: 76px;
+      height: 76px;
+      will-change: transform, opacity;
+    }
+    .kodify-cursor-label {
+      will-change: transform, opacity;
+    }
+    .magnetic-cta {
+      transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.25s ease,
+                  color 0.25s ease,
+                  border-color 0.25s ease !important;
+      will-change: transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html.js-enabled .kodify-preloader,
+      .kodify-cursor {
+        display: none !important;
+      }
+      .split-word-inner,
+      .footer-char-inner {
+        transform: none !important;
+        opacity: 1 !important;
+      }
     }
 
     /* ==========================================================================
@@ -423,6 +584,17 @@
   </style>
 </head>
 <body class="font-sans text-slate-600 bg-white antialiased relative bg-mesh-aura selection:bg-[#6576ff] selection:text-white">
+
+  <!-- =========================================================================
+       0. Preloader / Intro Overlay (Tulisan KODIFY dengan Warna Existing)
+       ========================================================================= -->
+  <div id="kodify-preloader" class="kodify-preloader fixed inset-0 z-[200] bg-white bg-mesh-aura border-b border-slate-200/70 flex items-center justify-center p-6 select-none" aria-hidden="true">
+    <div id="preloader-brand" class="overflow-hidden py-3 px-4 flex items-center justify-center">
+      <span id="preloader-text" data-text="KODIFY" class="font-extrabold text-5xl sm:text-7xl md:text-8xl tracking-tight text-[#6576ff] inline-flex items-center">
+        <span class="inline-block overflow-hidden"><span class="preloader-char inline-block">K</span></span><span class="inline-block overflow-hidden"><span class="preloader-char inline-block">O</span></span><span class="inline-block overflow-hidden"><span class="preloader-char inline-block">D</span></span><span class="inline-block overflow-hidden"><span class="preloader-char inline-block">I</span></span><span class="inline-block overflow-hidden"><span class="preloader-char inline-block">F</span></span><span class="inline-block overflow-hidden"><span class="preloader-char inline-block">Y</span></span>
+      </span>
+    </div>
+  </div>
 
   <!-- =========================================================================
        1. Header / Navigation Bar
@@ -1755,6 +1927,13 @@
         </div>
       </div>
 
+      <!-- Giant Brand Wordmark Reveal (Per-Character Split Reveal) -->
+      <div class="border-t border-slate-200/80 pt-8 pb-4 overflow-hidden select-none text-center">
+        <div id="footer-giant-brand" data-brand-text="KODIFY" class="font-extrabold text-[18vw] sm:text-[15.5vw] lg:text-[13.5rem] leading-[0.86] tracking-tighter text-slate-900/90">
+          KODIFY
+        </div>
+      </div>
+
       <!-- Footer Bottom Bar -->
       <div class="border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
         <p>&copy; 2026 PT Kodify Teknologi Berkarya. Hak cipta dilindungi undang-undang.</p>
@@ -1893,7 +2072,27 @@
     </div>
   </div>
 
-  <!-- Interactive JavaScript -->
-  <script src="main.js?v=11"></script>
+  <!-- Pinned CDN Animation Dependencies (Lenis Smooth Scroll, GSAP + ScrollTrigger, Embla Carousel) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/embla-carousel@8.5.1/embla-carousel.umd.js"></script>
+
+  <!-- Modular Scroll-Driven Animation System (Zero CORS - Works on both file:// and HTTP servers) -->
+  <script src="animations/config.js"></script>
+  <script src="animations/smoothScroll.js"></script>
+  <script src="animations/hero.js"></script>
+  <script src="animations/preloader.js"></script>
+  <script src="animations/marquee.js"></script>
+  <script src="animations/reveal.js"></script>
+  <script src="animations/projects.js"></script>
+  <script src="animations/modal.js"></script>
+  <script src="animations/counter.js"></script>
+  <script src="animations/testimonials.js"></script>
+  <script src="animations/cursor.js"></script>
+  <script src="animations/navbar.js"></script>
+  <script src="animations/faq.js"></script>
+  <script src="animations/footer.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>
