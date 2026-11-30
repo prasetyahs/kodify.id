@@ -50,23 +50,8 @@
       }
     });
 
-    let progressHud = document.getElementById('projects-scroll-hud');
-    if (!progressHud) {
-      const headerRow = section.querySelector('.flex.flex-col.sm\\:flex-row');
-      progressHud = document.createElement('div');
-      progressHud.id = 'projects-scroll-hud';
-      progressHud.className = 'projects-hud flex flex-col items-start sm:items-end gap-2.5 shrink-0';
-      progressHud.innerHTML = `
-        <div class="w-40 sm:w-52 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
-          <div id="projects-progress-fill" class="w-full h-full bg-[#6576ff] rounded-full origin-left will-change-transform" style="transform: scaleX(0.2);"></div>
-        </div>
-      `;
-      if (headerRow) {
-        headerRow.appendChild(progressHud);
-      }
-    }
-
-    const progressFillEl = document.getElementById('projects-progress-fill');
+    const existingHud = document.getElementById('projects-scroll-hud');
+    if (existingHud) existingHud.remove();
 
     if (prefersReducedMotion()) {
       track.classList.add('grid', 'grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-3', 'gap-6');
@@ -74,7 +59,6 @@
       slides.forEach((s) => {
         s.className = 'project-slide-item w-full flex';
       });
-      if (progressHud) progressHud.classList.add('hidden');
       return;
     }
 
@@ -82,8 +66,6 @@
 
     // DESKTOP (>= 768px): Horizontal Pin + Scrub + Internal Image Parallax
     mm.add(`(min-width: ${ANIMATION_CONFIG.projects.breakpoint}px)`, () => {
-      if (progressHud) progressHud.classList.remove('hidden');
-
       const viewportWrapper = track.parentElement;
       track.classList.add('projects-horizontal-track');
 
@@ -98,18 +80,6 @@
         xPercent: -ANIMATION_CONFIG.projects.imageParallaxPercent,
       });
 
-      const updateProgressUI = (progress) => {
-        const clamped = Math.min(1, Math.max(0, progress));
-        const minScale = 1 / totalProjects;
-        const scaleVal = minScale + clamped * (1 - minScale);
-
-        if (progressFillEl) {
-          gsap.set(progressFillEl, { scaleX: scaleVal });
-        }
-      };
-
-      updateProgressUI(0);
-
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -119,9 +89,6 @@
           start: 'center center',
           end: () => `+=${Math.max(getScrollDistance() * 1.25, 950)}`,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            updateProgressUI(self.progress);
-          },
         },
       });
 
@@ -155,8 +122,6 @@
 
     // MOBILE (< 768px): Layout Vertikal + Scroll Reveal Biasa (Tanpa Pin)
     mm.add(`(max-width: ${ANIMATION_CONFIG.projects.breakpoint - 1}px)`, () => {
-      if (progressHud) progressHud.classList.add('hidden');
-
       track.classList.add('projects-vertical-stack');
       const cards = slides.map((s) => s.querySelector('.project-card')).filter(Boolean);
 
