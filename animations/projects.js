@@ -36,12 +36,6 @@
         img.parentNode.insertBefore(parallaxWrap, img);
         parallaxWrap.appendChild(img);
 
-        const indexBadge = document.createElement('span');
-        indexBadge.className =
-          'project-index-pill absolute top-3.5 left-3.5 z-10 px-3 py-1 rounded-full bg-slate-950/65 backdrop-blur-md text-white text-xs font-extrabold tracking-wider';
-        indexBadge.textContent = String(index + 1).padStart(2, '0');
-        imgBox.appendChild(indexBadge);
-
         const hoverLabel = document.createElement('div');
         hoverLabel.className =
           'project-hover-label absolute bottom-3.5 right-3.5 z-10 px-3.5 py-1.5 rounded-full bg-[#6576ff] text-white text-xs font-bold shadow-lg flex items-center gap-1.5 pointer-events-none';
@@ -63,11 +57,6 @@
       progressHud.id = 'projects-scroll-hud';
       progressHud.className = 'projects-hud flex flex-col items-start sm:items-end gap-2.5 shrink-0';
       progressHud.innerHTML = `
-        <div class="flex items-baseline gap-1.5 font-extrabold tracking-tight select-none" aria-live="polite">
-          <span id="projects-counter-current" class="text-2xl sm:text-3xl text-[#6576ff] tabular-nums">01</span>
-          <span class="text-slate-300 text-lg font-bold">/</span>
-          <span id="projects-counter-total" class="text-sm sm:text-base text-slate-400 tabular-nums">${String(totalProjects).padStart(2, '0')}</span>
-        </div>
         <div class="w-40 sm:w-52 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
           <div id="projects-progress-fill" class="w-full h-full bg-[#6576ff] rounded-full origin-left will-change-transform" style="transform: scaleX(0.2);"></div>
         </div>
@@ -77,7 +66,6 @@
       }
     }
 
-    const counterCurrentEl = document.getElementById('projects-counter-current');
     const progressFillEl = document.getElementById('projects-progress-fill');
 
     if (prefersReducedMotion()) {
@@ -117,13 +105,6 @@
 
         if (progressFillEl) {
           gsap.set(progressFillEl, { scaleX: scaleVal });
-        }
-        if (counterCurrentEl) {
-          const activeIdx = Math.min(
-            totalProjects,
-            Math.max(1, Math.round(clamped * (totalProjects - 1)) + 1)
-          );
-          counterCurrentEl.textContent = String(activeIdx).padStart(2, '0');
         }
       };
 
