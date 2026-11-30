@@ -26,13 +26,22 @@
       // (d) Horizontal Scroll Portofolio (#projects) dengan matchMedia Desktop/Mobile
       if (app.initProjectsPortfolio) app.initProjectsPortfolio();
 
-      // (e) Navbar, Modal Detail Proyek, Testimoni Inertia Slider, Cursor Kustom, FAQ & Footer
+      // (e) Motion Graphics berbasis Scroll (dijalankan setelah pin #projects agar posisi ScrollTrigger akurat)
+      if (app.initMotionGraphics) app.initMotionGraphics();
+
+      // (f) Navbar, Modal Detail Proyek, Testimoni Inertia Slider, Cursor Kustom, FAQ & Footer
       if (app.initNavbar) app.initNavbar();
       if (app.initProjectModal) app.initProjectModal();
       if (app.initTestimonialsSlider) app.initTestimonialsSlider();
       if (app.initCustomCursor) app.initCustomCursor();
       if (app.initFaqAccordion) app.initFaqAccordion();
       if (app.initFooterReveal) app.initFooterReveal();
+
+      // Urutkan & refresh ScrollTrigger agar semua trigger di bawah #projects menghitung tinggi pin-spacer
+      if (app.ScrollTrigger) {
+        app.ScrollTrigger.sort();
+        app.ScrollTrigger.refresh();
+      }
 
       // Refresh ScrollTrigger setelah seluruh layout & gambar selesai dimuat
       setupScrollTriggerImageRefresh();
